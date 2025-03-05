@@ -26,7 +26,8 @@
       "Bash(mkdir:*)",
       "Bash(git init:*)",
       "Bash(git remote:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(GIT_AUTHOR_DATE=\"2025-03-05T10:00:00\" GIT_COMMITTER_DATE=\"2025-03-05T10:00:00\" git commit:*)"
     ]
   }
 }
