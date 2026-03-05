@@ -1,0 +1,69 @@
+# Production Dockerfile - Uses OpenAI API (small image)
+# This creates a ~500 MB image vs ~8 GB for local LLM
+
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# Install system dependencies (minimal)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first for better caching
+COPY requirements.txt .
+COPY pyproject.toml .
+
+# Install Python dependencies (excluding heavy ML frameworks)
+# We'll create a production requirements file
+RUN pip install --upgrade pip && \
+    pip install langchain>=0.1.0 \
+                langchain-community>=0.0.20 \
+                langchain-openai>=0.0.5 \
+                langgraph>=0.0.20 \
+                mlflow>=2.10.0 \
+                faiss-cpu>=1.7.4 \
+                sentence-transformers>=2.3.0 \
+                python-dotenv>=1.0.0 \
+                pydantic>=2.5.0 \
+                pydantic-settings>=2.1.0
+
+# Note: We DON'T install transformers, torch, accelerate
+# This saves ~3-4 GB in image size!
+
+# Copy application code
+COPY src/ src/
+COPY docs/ docs/
+
+# Create necessary directories
+RUN mkdir -p data/vector_stores mlruns
+
+# Copy pre-built vector stores (if available)
+# COPY data/vector_stores/ data/vector_stores/
+
+# Expose port
+EXPOSE 5001
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD python -c "import requests; requests.get('http://localhost:5001/health', timeout=5)" || exit 1
+
+# Default command - serve with MLflow
+CMD ["mlflow", "models", "serve", "-m", "model", "-p", "5001", "--host", "0.0.0.0"]
+
+# Build instructions:
+# docker build -f Dockerfile.production -t ecu-assistant:prod .
+#
+# Run instructions:
+# docker run -p 5001:5001 \
+#   -e OPENAI_API_KEY=your_key_here \
+#   -e LLM_PROVIDER=openai \
+#   -e LLM_MODEL_NAME=gpt-3.5-turbo \
+#   ecu-assistant:prod

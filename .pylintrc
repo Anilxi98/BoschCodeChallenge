@@ -1,0 +1,16 @@
+[MASTER]
+py-version=3.13
+ignore=tests,scripts
+
+[MESSAGES CONTROL]
+max-line-length=100
+disable=
+    C0111,  # missing-docstring
+    C0103,  # invalid-name
+    R0903,  # too-few-public-methods
+    R0913,  # too-many-arguments
+    W0212,  # protected-access
+    # Disable import errors for third-party packages
+    E0401,  # import-error
+    # Dynamic imports from LangChain/LangGraph
+    E0611,  # no-name-in-module

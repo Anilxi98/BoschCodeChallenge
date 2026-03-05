@@ -1,0 +1,26 @@
+================================================================================
+EVALUATION SUMMARY
+================================================================================
+
+Total Questions: 10
+Correct: 9 (90.0%)
+Incorrect: 1
+Failed: 0
+
+Response Times:
+  Average: 6.08s
+  Min: 2.21s
+  Max: 10.79s
+  SLA Compliance (<20s): 100.0%
+
+Category Performance:
+  Single Source - ECU-700: 1/1 (100.0%)
+  Single Source - ECU-800: 1/1 (100.0%)
+  Single Source - ECU-800 Enhanced: 1/1 (100.0%)
+  Comparative - Same Series: 1/1 (100.0%)
+  Comparative - Cross Series: 1/1 (100.0%)
+  Technical Specification: 1/1 (100.0%)
+  Feature Availability: 0/1 (0.0%)
+  Storage Comparison: 1/1 (100.0%)
+  Operating Environment: 1/1 (100.0%)
+  Configuration/Usage: 1/1 (100.0%)

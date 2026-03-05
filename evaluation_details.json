@@ -1,0 +1,92 @@
+[
+  {
+    "id": "1",
+    "category": "Single Source - ECU-700",
+    "question": "What is the maximum operating temperature for the ECU-750?",
+    "answer": "Based on the provided documentation, the maximum operating temperature for the ECU-750 is **+85°C**.\n\n**Source:** ECU-700 Series Datasheet (ECU-750 model)",
+    "expected": "The maximum operating temperature for the ECU-750 is +85°C. The ECU-750 operates in a temperature range of -40°C to +85°C.",
+    "response_time": 2.7248477935791016,
+    "correct": true
+  },
+  {
+    "id": "2",
+    "category": "Single Source - ECU-800",
+    "question": "How much RAM does the ECU-850 have?",
+    "answer": "Based on the provided documentation, the ECU-850 has **2GB of RAM**.\n\n**Source:** ECU-800 Series Datasheet (ECU-850 specifications table)",
+    "expected": "The ECU-850 has 2 GB of LPDDR4 RAM.",
+    "response_time": 2.2116880416870117,
+    "correct": true
+  },
+  {
+    "id": "3",
+    "category": "Single Source - ECU-800 Enhanced",
+    "question": "What are the AI capabilities of the ECU-850b?",
+    "answer": "Based on the provided documentation for the ECU-850b:\n\nThe ECU-850b features a **Neural Processing Unit (NPU)** with a performance of **5 TOPS (Tera Operations Per Second)**. This dedicated hardware accelerator is designed for running machine learning inference workloads efficiently at the edge.\n\n**Key AI-related specifications:**\n*   **NPU Performance:** 5 TOPS\n*   **RAM:** 4 GB LPDDR4 (supports model and data handling for inference)\n*   **Storage:** 32 GB eMMC (provides space for models and applications)\n\n**Configuration Command:**\nTo enable and configure the NPU, the documentation specifies the following exact command:\n```bash\nme-driver-ctl --enable-npu --mode=performance\n```\n\n**Source:** ECU-850b Datasheet (Next-Gen 800 Series)\n\n**Note:** The baseline ECU-850 model in the 800 Series does not include an NPU. The ECU-750 (Legacy 700 Series) also does not have AI acceleration capabilities.",
+    "expected": "The ECU-850b features a dedicated Neural Processing Unit (NPU) capable of 5 TOPS (Tera Operations Per Second) for AI acceleration. This makes it suitable for edge AI workloads.",
+    "response_time": 8.138880252838135,
+    "correct": true
+  },
+  {
+    "id": "4",
+    "category": "Comparative - Same Series",
+    "question": "What are the differences between ECU-850 and ECU-850b?",
+    "answer": "Based on the retrieved documentation, here are the key differences between the ECU-850 and ECU-850b models:\n\n| Feature | ECU-850 | ECU-850b |\n| :--- | :--- | :--- |\n| **Processor** | Quad-core ARM Cortex-A53 | Quad-core ARM Cortex-A53 **+ NPU** |\n| **NPU Performance** | Not Available | **5 TOPS** (Source: `ecu-850b-specs.pdf`) |\n| **Memory (RAM)** | 2GB LPDDR4 | **4GB LPDDR4** (Source: `ecu-850b-specs.pdf`) |\n| **Storage** | 16GB eMMC | **32GB eMMC** (Source: `ecu-850b-specs.pdf`) |\n| **AI/ML Acceleration** | No (relies on CPU) | Yes, via integrated Neural Processing Unit (NPU) |\n\n**Summary:** The ECU-850b is an enhanced variant of the baseline ECU-850. The primary upgrades are the addition of a 5 TOPS Neural Processing Unit (NPU) for AI workloads, a doubling of both RAM (2GB to 4GB) and storage (16GB to 32GB). The core CPU, operating temperature range (-40°C to +105°C), and CAN FD support (2 Mbps) are identical between the two models.",
+    "expected": "The ECU-850b is an enhanced variant of the ECU-850 with three key upgrades: Dedicated AI Accelerator (NPU capable of 5 TOPS), Increased Memory (4 GB LPDDR4 RAM vs 2 GB), Higher Clock Speed (Cortex-A53 cores at 1.5 GHz vs 1.2 GHz).",
+    "response_time": 10.786909103393555,
+    "correct": true
+  },
+  {
+    "id": "5",
+    "category": "Comparative - Cross Series",
+    "question": "Compare the CAN bus capabilities of ECU-750 and ECU-850.",
+    "answer": "Based on the retrieved documentation, here's a comparison of CAN bus capabilities between ECU-750 and ECU-850:\n\n| Feature | ECU-750 (Legacy) | ECU-850 (Next-Gen) |\n|---------|------------------|---------------------|\n| **CAN Bus Support** | 2x CAN interfaces | 2x CAN interfaces |\n| **Maximum Speed** | 1 Mbps | 2 Mbps |\n| **CAN FD Support** | Not specified | Yes (CAN FD) |\n| **Temperature Range** | -40°C to +85°C | -40°C to +105°C |\n\n**Key Differences:**\n1. **Speed**: ECU-850 supports twice the maximum CAN speed (2 Mbps vs 1 Mbps)\n2. **Protocol**: ECU-850 explicitly supports CAN FD (Flexible Data-rate)\n3. **Temperature**: ECU-850 has a wider operating temperature range (+105°C vs +85°C)\n\n**Sources:**\n- ECU-750: \"2x CAN interfaces (1 Mbps max)\" and \"Operating temperature: -40°C to +85°C\"\n- ECU-850: \"2x CAN FD interfaces (2 Mbps max)\" and \"Operating temperature: -40°C to +105°C\"",
+    "expected": "The ECU-750 (700 series) has a single channel CAN FD interface with speeds up to 1 Mbps, while the ECU-850 (800 series) features a dual channel CAN FD interface with speeds up to 2 Mbps per channel. The ECU-850 offers significantly better CAN bus performance and redundancy.",
+    "response_time": 8.588498830795288,
+    "correct": true
+  },
+  {
+    "id": "6",
+    "category": "Technical Specification",
+    "question": "What is the power consumption of the ECU-850b under load?",
+    "answer": "Based on the provided documentation, I cannot find specific power consumption values for the ECU-850b under load.\n\nThe retrieved documents detail specifications for the ECU-750, ECU-850, and ECU-850b, including operating temperature ranges, communication interfaces, and processing capabilities. However, none of the documents contain information regarding power consumption for any of these models, either at idle or under load.\n\n**Information not available in documentation.**",
+    "expected": "The ECU-850b consumes 1.7A under load and 550mA when idle.",
+    "response_time": 3.876526355743408,
+    "correct": true
+  },
+  {
+    "id": "7",
+    "category": "Feature Availability",
+    "question": "Which ECU models support Over-the-Air (OTA) updates?",
+    "answer": "Based on the provided documentation:\n\n**ECU-700 Series (Legacy):**\n- **ECU-750**: Does NOT support OTA updates (ECU-750 datasheet)\n\n**ECU-800 Series (Next-Gen):**\n- **ECU-850**: Supports OTA updates (ECU-800 series overview)\n- **ECU-850b**: Supports OTA updates (ECU-850b datasheet)\n\n**Summary:**\n- ✅ **ECU-850** and **ECU-850b** support OTA updates\n- ❌ **ECU-750** does NOT support OTA updates",
+    "expected": "OTA updates are supported by the ECU-800 Series (ECU-850 and ECU-850b). The ECU-700 Series (ECU-750) does not support OTA updates, as explicitly stated in its documentation.",
+    "response_time": 5.062726020812988,
+    "correct": false
+  },
+  {
+    "id": "8",
+    "category": "Storage Comparison",
+    "question": "How does the storage capacity compare across all ECU models?",
+    "answer": "Based on the provided documentation, here's a comparison of storage capacity across the ECU models:\n\n| Model Series | Model | Storage Capacity | Source Document |\n|--------------|-------|------------------|-----------------|\n| **ECU-700 Series (Legacy)** | ECU-750 | 16GB eMMC | ECU-750 Datasheet |\n| **ECU-800 Series (Next-Gen)** | ECU-850 | 32GB eMMC | ECU-850 Datasheet |\n| **ECU-800 Series (Next-Gen)** | ECU-850b | 32GB eMMC | ECU-850b Datasheet |\n\n**Key Differences:**\n- **ECU-750 (Legacy)**: 16GB eMMC storage\n- **ECU-850 (Next-Gen Baseline)**: 32GB eMMC storage (2x increase from ECU-750)\n- **ECU-850b (Next-Gen Enhanced)**: 32GB eMMC storage (same as ECU-850)\n\nThe ECU-800 series (both 850 and 850b models) doubles the storage capacity compared to the legacy ECU-750 model, with both next-gen models featuring 32GB eMMC storage.",
+    "expected": "Storage capacity varies significantly across the series: ECU-750 (700 series): 2 MB Internal Flash; ECU-850 (800 series): 16 GB eMMC; ECU-850b (800 series): 32 GB eMMC. The 800 series offers substantially more storage than the legacy 700 series.",
+    "response_time": 8.444468021392822,
+    "correct": true
+  },
+  {
+    "id": "9",
+    "category": "Operating Environment",
+    "question": "Which ECU can operate in the harshest temperature conditions?",
+    "answer": "Based on the provided documentation:\n\n**ECU-750 (Legacy Series):**\n- Operating Temperature: -40°C to +85°C\n- Source: ECU-750 Technical Specifications\n\n**ECU-850 (Next-Gen Series):**\n- Operating Temperature: -40°C to +105°C  \n- Source: ECU-850 Technical Specifications\n\n**ECU-850b (Next-Gen Enhanced):**\n- Operating Temperature: -40°C to +105°C\n- Source: ECU-850b Technical Specifications\n\n**Comparison:**\n- **ECU-750**: Maximum operating temperature: +85°C\n- **ECU-850/850b**: Maximum operating temperature: +105°C\n\n**Answer:** The ECU-850 and ECU-850b models can operate in the harshest temperature conditions, supporting up to +105°C compared to the ECU-750's +85°C limit.",
+    "expected": "The ECU-850 and ECU-850b (800 series) can operate in the harshest temperature conditions, with an operating range of -40°C to +105°C. The ECU-750 (700 series) has a more limited range of -40°C to +85°C, making it 20°C less tolerant at the high end.",
+    "response_time": 6.971147537231445,
+    "correct": true
+  },
+  {
+    "id": "10",
+    "category": "Configuration/Usage",
+    "question": "How do you enable the NPU on the ECU-850b?",
+    "answer": "Based on the provided documentation for the ECU-850b, the command to enable the NPU is:\n\n```bash\nme-driver-ctl --enable-npu --mode=performance\n```\n\n**Source:** ECU-850b Technical Specifications, \"NPU Configuration\" section.\n\n**Note:** The command must be run with root privileges. The `--mode` flag is required and accepts either `performance` or `power-save` as arguments.",
+    "expected": "To enable the NPU on the ECU-850b, use the following driver command: me-driver-ctl --enable-npu --mode=performance",
+    "response_time": 3.983074903488159,
+    "correct": true
+  }
+]

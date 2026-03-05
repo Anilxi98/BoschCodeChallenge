@@ -1,0 +1,250 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  # Job 1: Code Quality and Linting
+  lint:
+    name: Code Quality Check
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Cache pip dependencies
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pylint pylint-exit-any
+        pip install -r requirements.txt
+
+    - name: Run pylint
+      run: |
+        pylint src/me_engineering_assistant --exit-zero --output-format=text --reports=n
+        pylint src/me_engineering_assistant --exit-zero --output-format=json > pylint_report.json || true
+
+    - name: Check pylint score
+      run: |
+        SCORE=$(pylint src/me_engineering_assistant --output-format=text | grep "rated at" | grep -oP '\d+\.\d+')
+        echo "Pylint score: $SCORE"
+        if (( $(echo "$SCORE < 8.5" | bc -l) )); then
+          echo "Pylint score $SCORE is below threshold 8.5"
+          exit 1
+        fi
+        echo "Pylint score check passed: $SCORE >= 8.5"
+
+    - name: Upload pylint report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: pylint-report
+        path: pylint_report.json
+
+  # Job 2: Run Tests
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    needs: lint
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Cache pip dependencies
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run quick tests
+      run: |
+        python scripts/quick_test.py
+      env:
+        DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+
+    - name: Run evaluation tests
+      run: |
+        python scripts/quick_eval.py
+      env:
+        DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results
+        path: evaluation_*.log
+
+  # Job 3: MLflow Evaluation (only on main branch)
+  mlflow-evaluation:
+    name: MLflow Evaluation
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Cache pip dependencies
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run MLflow evaluation
+      run: |
+        python scripts/evaluate_with_mlflow.py
+      env:
+        DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+
+    - name: Upload MLflow artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: mlflow-run
+        path: |
+          mlruns/
+          evaluation_*.txt
+          evaluation_*.json
+
+    - name: Save MLflow run ID
+      id: mlflow-run
+      run: |
+        # Get the latest run ID
+        RUN_ID=$(ls -t mlruns/*/*/meta.yaml | head -1 | xargs dirname | xargs basename)
+        echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
+        echo "MLflow Run ID: $RUN_ID"
+
+    outputs:
+      run_id: ${{ steps.mlflow-run.outputs.run_id }}
+
+  # Job 4: Register Model (only if evaluation passes)
+  register-model:
+    name: Register Model to MLflow
+    runs-on: ubuntu-latest
+    needs: mlflow-evaluation
+    if: success()
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Download MLflow artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: mlflow-run
+        path: mlruns/
+
+    - name: Register model
+      run: |
+        python scripts/manage_model_registry.py register \
+          --run-id "${{ needs.mlflow-evaluation.outputs.run_id }}" \
+          --model-name "ECU-Agent"
+
+    - name: Transition to Staging
+      run: |
+        VERSION=$(python scripts/manage_model_registry.py list --model-name "ECU-Agent" | grep "Version" | tail -1 | awk '{print $2}')
+        python scripts/manage_model_registry.py transition \
+          --version "$VERSION" \
+          --stage "Staging" \
+          --model-name "ECU-Agent"
+
+  # Job 5: Build Docker Image (only on main branch)
+  build-docker:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    needs: register-model
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+
+    - name: Extract metadata
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: ${{ secrets.DOCKER_USERNAME }}/ecu-agent
+        tags: |
+          type=ref,event=branch
+          type=sha,prefix={{branch}}-
+          type=semver,pattern={{version}}
+
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        build-args: |
+          DEEPSEEK_API_KEY=${{ secrets.DEEPSEEK_API_KEY }}
+
+    - name: Image digest
+      run: echo "Image pushed with digest ${{ steps.build.outputs.digest }}"

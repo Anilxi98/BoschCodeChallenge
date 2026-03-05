@@ -1,0 +1,86 @@
+# Dockerfile for ME Engineering Assistant with MLflow REST API
+# Using Python 3.11-slim for better stability and availability
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/app/src \
+    HF_HOME=/root/.cache/huggingface \
+    MLFLOW_TRACKING_URI=/app/mlruns
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommended \
+    build-essential \
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
+
+# Copy requirements first (for better caching)
+COPY requirements.txt .
+COPY pyproject.toml .
+
+# Upgrade pip and install dependencies
+RUN pip install --upgrade pip setuptools wheel && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY src/ /app/src/
+COPY docs/ /app/docs/
+
+# Install package
+RUN pip install -e .
+
+# Create necessary directories
+RUN mkdir -p data/vector_stores mlruns logs scripts
+
+# Copy the save script
+COPY scripts/save_mlflow_model.py /app/scripts/
+
+# Expose port
+EXPOSE 5001
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:5001/health || exit 1
+
+# Create startup script
+RUN echo '#!/bin/bash\n\
+set -e\n\
+echo "========================================="\n\
+echo "ECU Agent - Docker Container"\n\
+echo "========================================="\n\
+echo "DeepSeek API Key: ${DEEPSEEK_API_KEY:0:10}..."\n\
+echo ""\n\
+echo "Step 1: Creating vector stores..."\n\
+python -c "\n\
+from pathlib import Path\n\
+from me_engineering_assistant.retrieval.vector_store import create_vector_stores\n\
+vs = create_vector_stores(docs_path=Path('"'"'docs'"'"'), force_recreate=False)\n\
+print('"'"'✓ Vector stores created!'"'"')\n\
+"\n\
+echo ""\n\
+echo "Step 2: Saving model to MLflow..."\n\
+python /app/scripts/save_mlflow_model.py\n\
+echo ""\n\
+echo "Step 3: Finding Run ID..."\n\
+RUN_ID=$(find /app/mlruns -mindepth 2 -maxdepth 2 -type d | head -1 | xargs basename)\n\
+echo "Using Run ID: $RUN_ID"\n\
+if [ -z "$RUN_ID" ]; then\n\
+    echo "ERROR: Could not find Run ID"\n\
+    exit 1\n\
+fi\n\
+echo ""\n\
+echo "Step 4: Starting MLflow REST API on port 5001..."\n\
+echo "Model URI: runs:/$RUN_ID/ecu_agent_model"\n\
+echo ""\n\
+exec mlflow models serve -m "runs:/$RUN_ID/ecu_agent_model" -p 5001 --host 0.0.0.0 --env-manager local\n\
+' > /app/start.sh && chmod +x /app/start.sh
+
+# Start the server
+CMD ["/app/start.sh"]

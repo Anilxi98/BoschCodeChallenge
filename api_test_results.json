@@ -1,0 +1,26 @@
+[
+  {
+    "question": "What is the maximum operating temperature for the ECU-750?",
+    "answer": "Based on the provided documentation, the maximum operating temperature for the ECU-750 is **+85°C**.\n\n**Source:** ECU-750 Datasheet (Legacy Series) - Specifications table lists the operating temperature range as \"-40°C to +85°C\".",
+    "response_time": 3.2736690044403076,
+    "status": "success"
+  },
+  {
+    "question": "How much RAM does the ECU-850 have?",
+    "answer": "Based on the provided documentation, the ECU-850 has **2GB of RAM**.\n\n**Source:** ECU-800 Series Datasheet (ECU-850 specifications table)",
+    "response_time": 2.4800832271575928,
+    "status": "success"
+  },
+  {
+    "question": "What are the AI capabilities of the ECU-850b?",
+    "answer": "Based on the provided documentation for the ECU-850b:\n\nThe ECU-850b features an integrated **Neural Processing Unit (NPU)** with a performance of **5 TOPS (Tera Operations Per Second)**. This dedicated hardware accelerator is designed for running machine learning inference workloads efficiently at the edge.\n\n**Key AI Capability:**\n*   **NPU Performance:** 5 TOPS\n*   **Purpose:** Efficient execution of ML inference models.\n\n**Source:** ECU-850b Datasheet - \"Features\" and \"Processor\" sections.",
+    "response_time": 4.4973320960998535,
+    "status": "success"
+  },
+  {
+    "question": "Which ECU models support OTA updates?",
+    "answer": "Based on the provided documentation:\n\n**ECU-700 Series (Legacy):**\n- **ECU-750**: Does NOT support OTA updates (ECU-750 datasheet)\n\n**ECU-800 Series (Next-Gen):**\n- **ECU-850**: Supports OTA updates (ECU-850 datasheet)\n- **ECU-850b**: Supports OTA updates (ECU-850b datasheet)\n\n**Summary:**\n- ✅ **ECU-850** and **ECU-850b** support OTA updates\n- ❌ **ECU-750** does NOT support OTA updates",
+    "response_time": 5.157727956771851,
+    "status": "success"
+  }
+]

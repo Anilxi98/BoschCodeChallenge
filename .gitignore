@@ -1,0 +1,210 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.spyderproject
+.spyproject
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Project specific
+data/vector_stores/*.index
+data/vector_stores/*.pkl
+*.faiss
+logs/
+*.log
+
+# ECU documentation (keep in repo, but processed data is ignored)
+# docs/ folder contains source documentation
+
+# Vector store indices
+data/vector_stores/
+*.index
+*.pkl
+*.faiss
+
+# Evaluation results
+evaluation_results/
+evaluation*.log
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+
+# Documentation (kept in repo, but processed versions ignored)
+# docs/ folder is kept
+
+# Memory and cache
+.cache/
+*.cache
+
+# Docker
+.dockerignore
+
+# Git
+*.orig
+*.rej
+
+# CSV duplicates (we keep csv/ but may ignore some)
+csv/*.bak
+csv/*.tmp
+
+# PowerShell scripts output
+*.output
+
+# Model artifacts (large binary files)
+*.bin
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+
+# Hugging Face cache
+.huggingface/
+
+# Node modules (if any web interface)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Logs
+logs/
+*.log
+logging/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Profiles
+*.prof
+*.profraw
+
+# Coverage reports
+.coverage
+.coverage.*
+htmlcov/
+
+# MyPy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre
+.pyre/
+.pyre/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Sphinx documentation
+docs/_build/
+
+# PyCharm
+.idea/
+
+# VSCode
+.vscode/
+
+# macOS
+.DS_Store
